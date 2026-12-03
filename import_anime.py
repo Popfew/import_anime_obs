@@ -155,15 +155,23 @@ def getResponse(title, url: str, headers: dict, timeout=10):
 
 def findAnime(title_list: list[str]):
     try:
-        for title in title_list:
+        for title, json_key in zip(title_list, ("russian", "name", "synonyms")):
             if title == "Не указаны":
                 continue
+            
             for t in title.split(','): # Создан для ебанного третьего столбца, в строке которой альт. названия разделены ','
                 response = getResponse(t, API_URL, HEADERS)
                 checkSuccessJSONResponse(response)
                 anime = response.json()
-                if t != anime["name"]:
-                    
+                if json_key == "synonyms":
+                    for j_k in json_key:
+                        if t == anime[j_k]:
+                            return anime
+                else:
+                    if t == anime[json_key]:
+                        return anime
+        else:
+            return None
     except requests.exceptions.ConnectionError as e:
         raise e
     except requests.HTTPError as e:
