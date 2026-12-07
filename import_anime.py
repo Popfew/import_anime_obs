@@ -84,11 +84,15 @@ def createMDText(content, poster_path: Path) -> str:
     meta_data += "\n".join(f"\t- {x}" for x in content["studios"]["name"])
     meta_data += "---"
     meta_data += f"""
+
     # Синопсис
     {content["description"]}
 
-    ---
+    # Связанное:
     """
+    for related in content["related"]:
+            meta_data += f"\t- [[{related["anime"]["name"] if not related["anime"] is None else related["manga"]["name"]}|{content["russian"]}]] *{related["anime"]["relationText"]}*"
+    meta_data += "\n---"
 
     return meta_data
 
@@ -184,16 +188,17 @@ def findAnime(title_list: list[str]):
 
 def createMDFile(content: requests.Response, viewing_status: str, poster: Path):
     DIR_ANIME_NOTES = Path(r'C:\Users\Moti\Documents\ObsidianValues\Working_Value\Аниме')
+    TITLE_NAME = str(content[ColumnsName.RUS_NAME])
     path = Path(DIR_ANIME_NOTES)
     match viewing_status:
         case "В планах":
-            path /= 'В планах' / str(content[ColumnsName.RUS_NAME])
+            path /= 'В планах' / TITLE_NAME
         case "Просмотрено":
-            path /= 'Просмотрено' / str(content[ColumnsName.RUS_NAME])
+            path /= 'Просмотрено' / TITLE_NAME
         case "Смотрю":
-            path /= 'Смотрю' / str(content[ColumnsName.RUS_NAME])
+            path /= 'Смотрю' / TITLE_NAME
         case "Брошено":
-            path /= 'Брошено' / str(content[ColumnsName.RUS_NAME])
+            path /= 'Брошено' / TITLE_NAME
     path.parent.mkdir(exist_ok=True)
     path.write_text(createMDText(content, poster))
 
